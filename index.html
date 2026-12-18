@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Toilet Shooter - High Score & Bonus</title>
+<title>Toilet Shooter - Fixed Assets</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body {
@@ -31,7 +31,7 @@
   .high-score-badge { color: #facc15; }
   .header-btns { display: flex; gap: 6px; }
   .btn-panel {
-    background: #3b82f6;
+    background: #10b981;
     color: white;
     border: none;
     padding: 6px 10px;
@@ -40,7 +40,6 @@
     cursor: pointer;
     font-size: 12px;
   }
-  .btn-sound { background: #10b981; }
   .btn-panel:active { transform: scale(0.96); }
   #game-container {
     position: relative;
@@ -91,12 +90,12 @@
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 14px;
+    padding: 16px;
     z-index: 10;
     overflow-y: auto;
   }
-  #overlay h1 { font-size: 24px; margin-bottom: 4px; color: #facc15; }
-  #overlay p { font-size: 12px; margin-bottom: 10px; color: #cbd5e1; line-height: 1.4; }
+  #overlay h1 { font-size: 26px; margin-bottom: 6px; color: #facc15; }
+  #overlay p { font-size: 13px; margin-bottom: 14px; color: #cbd5e1; line-height: 1.4; }
 
   .leaderboard-box {
     width: 100%;
@@ -104,14 +103,14 @@
     background: #0f172a;
     border: 1px solid #facc15;
     border-radius: 10px;
-    padding: 8px 12px;
-    margin-bottom: 10px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
   }
   .leaderboard-title {
     font-size: 12px;
     font-weight: bold;
     color: #facc15;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -134,89 +133,22 @@
   .hs-list li {
     display: flex;
     justify-content: space-between;
-    padding: 2px 0;
+    padding: 3px 0;
     border-bottom: 1px dashed #1e293b;
   }
   .hs-list li:last-child { border-bottom: none; }
-
-  .char-select-box {
-    width: 100%;
-    max-width: 380px;
-    background: #1e293b;
-    border: 1px solid #475569;
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 12px;
-    text-align: left;
-  }
-  .char-group { margin-bottom: 8px; }
-  .char-group:last-child { margin-bottom: 0; }
-  .char-label { font-size: 12px; color: #94a3b8; font-weight: bold; margin-bottom: 5px; display: block; }
-  .char-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .char-opt {
-    background: #0f172a;
-    border: 2px solid #334155;
-    border-radius: 8px;
-    padding: 5px 2px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 11px;
-    color: #e2e8f0;
-  }
-  .char-opt .icon { font-size: 20px; display: block; margin-bottom: 2px; }
-  .char-opt.active { border-color: #38bdf8; background: #1e3a8a; font-weight: bold; }
 
   .btn-start {
     background: #22c55e;
     color: #052e16;
     border: none;
-    padding: 11px 32px;
-    font-size: 17px;
+    padding: 12px 36px;
+    font-size: 18px;
     font-weight: bold;
     border-radius: 10px;
     cursor: pointer;
   }
-
-  #asset-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 20;
-    justify-content: center;
-    align-items: center;
-    padding: 15px;
-  }
-  .modal-box {
-    background: #1e293b;
-    width: 100%;
-    max-width: 440px;
-    max-height: 85vh;
-    overflow-y: auto;
-    border-radius: 12px;
-    padding: 18px;
-    border: 1px solid #475569;
-  }
-  .modal-box h2 { font-size: 18px; margin-bottom: 12px; color: #38bdf8; }
-  .asset-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #0f172a;
-    padding: 8px 10px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-    font-size: 13px;
-  }
-  .asset-item input[type="file"] { width: 170px; font-size: 11px; }
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 14px;
-  }
-  .btn-reset { background: #64748b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-  .btn-close { background: #22c55e; color: #052e16; font-weight: bold; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+  .btn-start:active { transform: scale(0.97); }
 </style>
 </head>
 <body>
@@ -227,8 +159,7 @@
     Lv: <span id="level">1</span> | Nyawa: <span id="lives">❤️❤️❤️</span>
   </div>
   <div class="header-btns">
-    <button class="btn-panel btn-sound" id="btn-mute" onclick="toggleSound()">🔊 Suara</button>
-    <button class="btn-panel" onclick="openModal()">🖼️ Gambar</button>
+    <button class="btn-panel" id="btn-mute" onclick="toggleSound()">🔊 Suara</button>
   </div>
 </header>
 
@@ -236,7 +167,7 @@
   <canvas id="gameCanvas" width="450" height="600"></canvas>
   <div id="overlay">
     <h1 id="overlay-title">Awas Kotoran!</h1>
-    <p id="overlay-desc">Tangkap <b>🧻 Tisu (+Nyawa)</b> & <b>☂️ Payung (Perisai)</b> saat jatuh!</p>
+    <p id="overlay-desc">Geser kiri/kanan untuk menghindar & tembak target di atas!<br>Tangkap <b>🧻 Tisu (+Nyawa)</b> & <b>☂️ Payung (Perisai)</b> saat jatuh.</p>
 
     <div class="leaderboard-box">
       <div class="leaderboard-title">
@@ -244,27 +175,6 @@
         <button class="btn-clear-hs" onclick="clearHighScores()">Reset</button>
       </div>
       <ul class="hs-list" id="hs-list"></ul>
-    </div>
-
-    <div class="char-select-box">
-      <div class="char-group">
-        <span class="char-label">Pilih Karakter Atas (Target):</span>
-        <div class="char-options" id="top-char-opts">
-          <div class="char-opt active" onclick="selectTopPreset(0, this)"><span class="icon">🍑</span>Bokong</div>
-          <div class="char-opt" onclick="selectTopPreset(1, this)"><span class="icon">🐵</span>Monyet</div>
-          <div class="char-opt" onclick="selectTopPreset(2, this)"><span class="icon">👹</span>Monster</div>
-          <div class="char-opt" onclick="selectTopPreset(3, this)"><span class="icon">🖼️</span>Kustom</div>
-        </div>
-      </div>
-      <div class="char-group">
-        <span class="char-label">Pilih Karakter Bawah (Penembak):</span>
-        <div class="char-options" id="bot-char-opts">
-          <div class="char-opt active" onclick="selectBotPreset(0, this)"><span class="icon">🧍</span>Warga</div>
-          <div class="char-opt" onclick="selectBotPreset(1, this)"><span class="icon">🦸</span>Hero</div>
-          <div class="char-opt" onclick="selectBotPreset(2, this)"><span class="icon">🥷</span>Ninja</div>
-          <div class="char-opt" onclick="selectBotPreset(3, this)"><span class="icon">🖼️</span>Kustom</div>
-        </div>
-      </div>
     </div>
 
     <button class="btn-start" onclick="startGame()">MULAI MAIN</button>
@@ -277,26 +187,44 @@
   <button class="ctrl-btn" id="btn-right">KANAN ▶</button>
 </div>
 
-<div id="asset-modal">
-  <div class="modal-box">
-    <h2>Ganti Ikon / Gambar Kustom</h2>
-    <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Unggah file gambar sendiri, lalu pilih opsi <b>Kustom</b> pada menu pilihan karakter.</p>
-    <div class="asset-item"><span>1. Karakter Atas (Normal)</span><input type="file" accept="image/*" onchange="uploadSprite('topNormal', this)"></div>
-    <div class="asset-item"><span>2. Karakter Atas (Menangis)</span><input type="file" accept="image/*" onchange="uploadSprite('topCry', this)"></div>
-    <div class="asset-item"><span>3. Karakter Bawah (Normal)</span><input type="file" accept="image/*" onchange="uploadSprite('botNormal', this)"></div>
-    <div class="asset-item"><span>4. Karakter Bawah (Muntah)</span><input type="file" accept="image/*" onchange="uploadSprite('botVomit', this)"></div>
-    <div class="asset-item"><span>5. Objek Kotoran</span><input type="file" accept="image/*" onchange="uploadSprite('poop', this)"></div>
-    <div class="asset-item"><span>6. Peluru / Tembakan</span><input type="file" accept="image/*" onchange="uploadSprite('bullet', this)"></div>
-    <div class="modal-actions">
-      <button class="btn-reset" onclick="resetSprites()">Reset Gambar</button>
-      <button class="btn-close" onclick="closeModal()">Selesai</button>
-    </div>
-  </div>
-</div>
-
 <script>
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+
+// ================= ASET GAMBAR TETAP (TIDAK BISA DIGANTI PEMAIN) =================
+// Jika ingin memakai file gambar PNG sendiri di repositori GitHub, isi path file di bawah ini:
+const fixedImagePaths = {
+  topNormal: '', // Contoh: 'img/atas_normal.png'
+  topCry: '',    // Contoh: 'img/atas_menangis.png'
+  botNormal: '', // Contoh: 'img/bawah_normal.png'
+  botVomit: '',  // Contoh: 'img/bawah_muntah.png'
+  poop: '',      // Contoh: 'img/kotoran.png'
+  bullet: ''     // Contoh: 'img/peluru.png'
+};
+
+const fixedEmoji = {
+  topNormal: '🍑',
+  topCry: '😭',
+  botNormal: '🧍',
+  botVomit: '🤮',
+  poop: '💩',
+  bullet: '💦'
+};
+
+const loadedImages = {};
+
+function initFixedSprites() {
+  for (let key in fixedImagePaths) {
+    const src = fixedImagePaths[key];
+    if (src) {
+      const img = new Image();
+      img.src = src;
+      loadedImages[key] = img;
+    } else {
+      loadedImages[key] = null;
+    }
+  }
+}
 
 // ================= PAPAN SKOR TERTINGGI (LOCALSTORAGE) =================
 const HS_STORAGE_KEY = 'toilet_shooter_highscores_v1';
@@ -351,36 +279,6 @@ function clearHighScores() {
     localStorage.removeItem(HS_STORAGE_KEY);
     renderHighScores();
   }
-}
-
-// ================= PRESET PILIHAN KARAKTER =================
-const topPresets = [
-  { normal: '🍑', cry: '😭', custom: false },
-  { normal: '🐵', cry: '🙈', custom: false },
-  { normal: '👹', cry: '😿', custom: false },
-  { normal: '🍑', cry: '😭', custom: true }
-];
-
-const botPresets = [
-  { normal: '🧍', vomit: '🤮', custom: false },
-  { normal: '🦸', vomit: '🤢', custom: false },
-  { normal: '🥷', vomit: '🤮', custom: false },
-  { normal: '🧍', vomit: '🤮', custom: true }
-];
-
-let selectedTop = topPresets[0];
-let selectedBot = botPresets[0];
-
-function selectTopPreset(idx, el) {
-  selectedTop = topPresets[idx];
-  document.querySelectorAll('#top-char-opts .char-opt').forEach(btn => btn.classList.remove('active'));
-  el.classList.add('active');
-}
-
-function selectBotPreset(idx, el) {
-  selectedBot = botPresets[idx];
-  document.querySelectorAll('#bot-char-opts .char-opt').forEach(btn => btn.classList.remove('active'));
-  el.classList.add('active');
 }
 
 // ================= SISTEM AUDIO LUCU (WEB AUDIO API) =================
@@ -466,49 +364,6 @@ function playSound(type) {
   }
 }
 
-// ================= KUSTOMISASI GAMBAR =================
-const defaultImagePaths = { topNormal: '', topCry: '', botNormal: '', botVomit: '', poop: '', bullet: '' };
-const loadedImages = {};
-
-function initSprites() {
-  for (let key in defaultImagePaths) {
-    const saved = localStorage.getItem('sprite_' + key);
-    const src = saved || defaultImagePaths[key];
-    if (src) {
-      const img = new Image();
-      img.src = src;
-      loadedImages[key] = img;
-    } else {
-      loadedImages[key] = null;
-    }
-  }
-}
-
-function uploadSprite(key, input) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const dataUrl = e.target.result;
-    try { localStorage.setItem('sprite_' + key, dataUrl); } catch (err) {}
-    const img = new Image();
-    img.src = dataUrl;
-    loadedImages[key] = img;
-  };
-  reader.readAsDataURL(file);
-}
-
-function resetSprites() {
-  for (let key in defaultImagePaths) {
-    localStorage.removeItem('sprite_' + key);
-    loadedImages[key] = null;
-  }
-  alert('Semua gambar kustom direset!');
-}
-
-function openModal() { document.getElementById('asset-modal').style.display = 'flex'; }
-function closeModal() { document.getElementById('asset-modal').style.display = 'none'; }
-
 // ================= LOGIKA GAME, LEVEL & ITEM BONUS =================
 let score = 0;
 let level = 1;
@@ -570,15 +425,15 @@ function addFloatingText(text, x, y, color) {
   floatingTexts.push({ text, x, y, color, timer: 45 });
 }
 
-function drawEntity(useCustom, imgKey, fallbackChar, x, y, w, h) {
-  const img = loadedImages[imgKey];
-  if (useCustom && img && img.complete && img.naturalWidth > 0) {
+function drawSprite(key, x, y, w, h) {
+  const img = loadedImages[key];
+  if (img && img.complete && img.naturalWidth > 0) {
     ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
   } else {
     ctx.font = `${Math.floor(w * 0.85)}px Arial`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(fallbackChar, x, y);
+    ctx.fillText(fixedEmoji[key], x, y);
   }
 }
 
@@ -755,8 +610,7 @@ function draw() {
   ctx.fillRect(0, 32, canvas.width, 10);
 
   const topKey = topChar.state === 'cry' ? 'topCry' : 'topNormal';
-  const topEmoji = topChar.state === 'cry' ? selectedTop.cry : selectedTop.normal;
-  drawEntity(selectedTop.custom, topKey, topEmoji, topChar.x, topChar.y, topChar.w, topChar.h);
+  drawSprite(topKey, topChar.x, topChar.y, topChar.w, topChar.h);
   if (topChar.state === 'cry') {
     ctx.fillStyle = '#ef4444';
     ctx.font = 'bold 16px sans-serif';
@@ -780,8 +634,7 @@ function draw() {
   }
 
   const botKey = botChar.state === 'vomit' ? 'botVomit' : 'botNormal';
-  const botEmoji = botChar.state === 'vomit' ? selectedBot.vomit : selectedBot.normal;
-  drawEntity(selectedBot.custom, botKey, botEmoji, botChar.x, botChar.y, botChar.w, botChar.h);
+  drawSprite(botKey, botChar.x, botChar.y, botChar.w, botChar.h);
   ctx.font = '26px Arial';
   ctx.textAlign = 'center';
   ctx.fillText('👆', botChar.x + 26, botChar.y - 22);
@@ -799,8 +652,8 @@ function draw() {
     ctx.fillText(item.type === 'umbrella' ? '☂️' : '🧻', item.x, item.y);
   });
 
-  poops.forEach(p => drawEntity(true, 'poop', '💩', p.x, p.y, p.w, p.h));
-  bullets.forEach(b => drawEntity(true, 'bullet', '💦', b.x, b.y, b.w, b.h));
+  poops.forEach(p => drawSprite('poop', p.x, p.y, p.w, p.h));
+  bullets.forEach(b => drawSprite('bullet', b.x, b.y, b.w, b.h));
 
   floatingTexts.forEach(ft => {
     ctx.fillStyle = ft.color;
@@ -865,11 +718,11 @@ function endGame() {
   draw();
   const isNewRecord = saveHighScore(score, level);
   document.getElementById('overlay-title').innerText = isNewRecord ? '🎉 REKOR BARU! 🎉' : 'GAME OVER!';
-  document.getElementById('overlay-desc').innerHTML = `Skor Akhir: <b>${score}</b> (Level ${level})<br>Pilih karakter di bawah & main lagi:`;
+  document.getElementById('overlay-desc').innerHTML = `Skor Akhir: <b>${score}</b> (Level ${level})<br>Klik tombol di bawah untuk main lagi.`;
   document.getElementById('overlay').style.display = 'flex';
 }
 
-initSprites();
+initFixedSprites();
 renderHighScores();
 </script>
 </body>
