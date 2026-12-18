@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Toilet Shooter - High Score & Bonus</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1e293b;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f172a;
+    border-bottom: 2px solid #334155;
+    gap: 6px;
+  }
+  .stats { font-size: 13px; font-weight: bold; line-height: 1.4; }
+  .high-score-badge { color: #facc15; }
+  .header-btns { display: flex; gap: 6px; }
+  .btn-panel {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-sound { background: #10b981; }
+  .btn-panel:active { transform: scale(0.96); }
+  #game-container {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 80%, #86efac 80%, #4ade80 100%);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 75vh;
+    touch-action: none;
+  }
+  #mobile-controls {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+    background: #0f172a;
+    gap: 10px;
+  }
+  .ctrl-btn {
+    flex: 1;
+    padding: 14px 0;
+    font-size: 17px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    cursor: pointer;
+  }
+  .ctrl-btn.shoot { background: #ef4444; flex: 1.4; }
+  .ctrl-btn:active { opacity: 0.7; }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.94);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 14px;
+    z-index: 10;
+    overflow-y: auto;
+  }
+  #overlay h1 { font-size: 24px; margin-bottom: 4px; color: #facc15; }
+  #overlay p { font-size: 12px; margin-bottom: 10px; color: #cbd5e1; line-height: 1.4; }
+
+  .leaderboard-box {
+    width: 100%;
+    max-width: 380px;
+    background: #0f172a;
+    border: 1px solid #facc15;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .leaderboard-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #facc15;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn-clear-hs {
+    background: transparent;
+    border: 1px solid #475569;
+    color: #94a3b8;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .hs-list {
+    list-style: none;
+    font-size: 12px;
+    color: #e2e8f0;
+    text-align: left;
+  }
+  .hs-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    border-bottom: 1px dashed #1e293b;
+  }
+  .hs-list li:last-child { border-bottom: none; }
+
+  .char-select-box {
+    width: 100%;
+    max-width: 380px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .char-group { margin-bottom: 8px; }
+  .char-group:last-child { margin-bottom: 0; }
+  .char-label { font-size: 12px; color: #94a3b8; font-weight: bold; margin-bottom: 5px; display: block; }
+  .char-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .char-opt {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 5px 2px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+  .char-opt .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  .char-opt.active { border-color: #38bdf8; background: #1e3a8a; font-weight: bold; }
+
+  .btn-start {
+    background: #22c55e;
+    color: #052e16;
+    border: none;
+    padding: 11px 32px;
+    font-size: 17px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  #asset-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 20;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+  }
+  .modal-box {
+    background: #1e293b;
+    width: 100%;
+    max-width: 440px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid #475569;
+  }
+  .modal-box h2 { font-size: 18px; margin-bottom: 12px; color: #38bdf8; }
+  .asset-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f172a;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .asset-item input[type="file"] { width: 170px; font-size: 11px; }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn-reset { background: #64748b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  .btn-close { background: #22c55e; color: #052e16; font-weight: bold; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stats">
+    Skor: <span id="score">0</span> | <span class="high-score-badge">🏆 <span id="best-score">0</span></span><br>
+    Lv: <span id="level">1</span> | Nyawa: <span id="lives">❤️❤️❤️</span>
+  </div>
+  <div class="header-btns">
+    <button class="btn-panel btn-sound" id="btn-mute" onclick="toggleSound()">🔊 Suara</button>
+    <button class="btn-panel" onclick="openModal()">🖼️ Gambar</button>
+  </div>
+</header>
+
+<div id="game-container">
+  <canvas id="gameCanvas" width="450" height="600"></canvas>
+  <div id="overlay">
+    <h1 id="overlay-title">Awas Kotoran!</h1>
+    <p id="overlay-desc">Tangkap <b>🧻 Tisu (+Nyawa)</b> & <b>☂️ Payung (Perisai)</b> saat jatuh!</p>
+
+    <div class="leaderboard-box">
+      <div class="leaderboard-title">
+        <span>🏆 PAPAN SKOR TERTINGGI (TOP 3)</span>
+        <button class="btn-clear-hs" onclick="clearHighScores()">Reset</button>
+      </div>
+      <ul class="hs-list" id="hs-list"></ul>
+    </div>
+
+    <div class="char-select-box">
+      <div class="char-group">
+        <span class="char-label">Pilih Karakter Atas (Target):</span>
+        <div class="char-options" id="top-char-opts">
+          <div class="char-opt active" onclick="selectTopPreset(0, this)"><span class="icon">🍑</span>Bokong</div>
+          <div class="char-opt" onclick="selectTopPreset(1, this)"><span class="icon">🐵</span>Monyet</div>
+          <div class="char-opt" onclick="selectTopPreset(2, this)"><span class="icon">👹</span>Monster</div>
+          <div class="char-opt" onclick="selectTopPreset(3, this)"><span class="icon">🖼️</span>Kustom</div>
+        </div>
+      </div>
+      <div class="char-group">
+        <span class="char-label">Pilih Karakter Bawah (Penembak):</span>
+        <div class="char-options" id="bot-char-opts">
+          <div class="char-opt active" onclick="selectBotPreset(0, this)"><span class="icon">🧍</span>Warga</div>
+          <div class="char-opt" onclick="selectBotPreset(1, this)"><span class="icon">🦸</span>Hero</div>
+          <div class="char-opt" onclick="selectBotPreset(2, this)"><span class="icon">🥷</span>Ninja</div>
+          <div class="char-opt" onclick="selectBotPreset(3, this)"><span class="icon">🖼️</span>Kustom</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startGame()">MULAI MAIN</button>
+  </div>
+</div>
+
+<div id="mobile-controls">
+  <button class="ctrl-btn" id="btn-left">◀ KIRI</button>
+  <button class="ctrl-btn shoot" id="btn-shoot">🔫 TEMBAK</button>
+  <button class="ctrl-btn" id="btn-right">KANAN ▶</button>
+</div>
+
+<div id="asset-modal">
+  <div class="modal-box">
+    <h2>Ganti Ikon / Gambar Kustom</h2>
+    <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Unggah file gambar sendiri, lalu pilih opsi <b>Kustom</b> pada menu pilihan karakter.</p>
+    <div class="asset-item"><span>1. Karakter Atas (Normal)</span><input type="file" accept="image/*" onchange="uploadSprite('topNormal', this)"></div>
+    <div class="asset-item"><span>2. Karakter Atas (Menangis)</span><input type="file" accept="image/*" onchange="uploadSprite('topCry', this)"></div>
+    <div class="asset-item"><span>3. Karakter Bawah (Normal)</span><input type="file" accept="image/*" onchange="uploadSprite('botNormal', this)"></div>
+    <div class="asset-item"><span>4. Karakter Bawah (Muntah)</span><input type="file" accept="image/*" onchange="uploadSprite('botVomit', this)"></div>
+    <div class="asset-item"><span>5. Objek Kotoran</span><input type="file" accept="image/*" onchange="uploadSprite('poop', this)"></div>
+    <div class="asset-item"><span>6. Peluru / Tembakan</span><input type="file" accept="image/*" onchange="uploadSprite('bullet', this)"></div>
+    <div class="modal-actions">
+      <button class="btn-reset" onclick="resetSprites()">Reset Gambar</button>
+      <button class="btn-close" onclick="closeModal()">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// ================= PAPAN SKOR TERTINGGI (LOCALSTORAGE) =================
+const HS_STORAGE_KEY = 'toilet_shooter_highscores_v1';
+
+function getHighScores() {
+  try {
+    const data = JSON.parse(localStorage.getItem(HS_STORAGE_KEY));
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveHighScore(newScore, reachedLevel) {
+  if (newScore <= 0) return false;
+  const list = getHighScores();
+  const prevBest = list.length > 0 ? list[0].score : 0;
+  const isNewRecord = newScore > prevBest;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+  list.push({ score: newScore, level: reachedLevel, date: dateStr });
+  list.sort((a, b) => b.score - a.score);
+  const top3 = list.slice(0, 3);
+
+  try {
+    localStorage.setItem(HS_STORAGE_KEY, JSON.stringify(top3));
+  } catch (e) {}
+
+  renderHighScores();
+  return isNewRecord;
+}
+
+function renderHighScores() {
+  const list = getHighScores();
+  const best = list.length > 0 ? list[0].score : 0;
+  document.getElementById('best-score').innerText = best;
+
+  const ul = document.getElementById('hs-list');
+  if (list.length === 0) {
+    ul.innerHTML = '<li style="color:#64748b; justify-content:center;">Belum ada rekor tersimpan</li>';
+    return;
+  }
+  const medals = ['🥇', '🥈', '🥉'];
+  ul.innerHTML = list.map((item, idx) =>
+    `<li><span>${medals[idx] || '•'} <b>${item.score} Poin</b> (Lv.${item.level})</span><span style="color:#94a3b8;">${item.date}</span></li>`
+  ).join('');
+}
+
+function clearHighScores() {
+  if (confirm('Hapus semua rekor skor tertinggi?')) {
+    localStorage.removeItem(HS_STORAGE_KEY);
+    renderHighScores();
+  }
+}
+
+// ================= PRESET PILIHAN KARAKTER =================
+const topPresets = [
+  { normal: '🍑', cry: '😭', custom: false },
+  { normal: '🐵', cry: '🙈', custom: false },
+  { normal: '👹', cry: '😿', custom: false },
+  { normal: '🍑', cry: '😭', custom: true }
+];
+
+const botPresets = [
+  { normal: '🧍', vomit: '🤮', custom: false },
+  { normal: '🦸', vomit: '🤢', custom: false },
+  { normal: '🥷', vomit: '🤮', custom: false },
+  { normal: '🧍', vomit: '🤮', custom: true }
+];
+
+let selectedTop = topPresets[0];
+let selectedBot = botPresets[0];
+
+function selectTopPreset(idx, el) {
+  selectedTop = topPresets[idx];
+  document.querySelectorAll('#top-char-opts .char-opt').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectBotPreset(idx, el) {
+  selectedBot = botPresets[idx];
+  document.querySelectorAll('#bot-char-opts .char-opt').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ================= SISTEM AUDIO LUCU (WEB AUDIO API) =================
+let audioCtx = null;
+let isMuted = false;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function toggleSound() {
+  isMuted = !isMuted;
+  const btn = document.getElementById('btn-mute');
+  btn.innerText = isMuted ? '🔇 Bisu' : '🔊 Suara';
+  btn.style.background = isMuted ? '#64748b' : '#10b981';
+}
+
+function playSound(type) {
+  if (isMuted) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'shoot') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(650, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+    osc.start(now); osc.stop(now + 0.14);
+  } else if (type === 'drop') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.18);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+    osc.start(now); osc.stop(now + 0.18);
+  } else if (type === 'cry') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.linearRampToValueAtTime(680, now + 0.1);
+    osc.frequency.linearRampToValueAtTime(420, now + 0.25);
+    osc.frequency.linearRampToValueAtTime(580, now + 0.35);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.55);
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+    osc.start(now); osc.stop(now + 0.55);
+  } else if (type === 'vomit') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.linearRampToValueAtTime(95, now + 0.15);
+    osc.frequency.linearRampToValueAtTime(125, now + 0.3);
+    osc.frequency.exponentialRampToValueAtTime(55, now + 0.65);
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+    osc.start(now); osc.stop(now + 0.65);
+  } else if (type === 'bonus') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587, now);
+    osc.frequency.setValueAtTime(880, now + 0.1);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+    osc.start(now); osc.stop(now + 0.28);
+  } else if (type === 'shieldBlock') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(300, now);
+    osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+    osc.start(now); osc.stop(now + 0.15);
+  } else if (type === 'levelup') {
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.setValueAtTime(554, now + 0.1);
+    osc.frequency.setValueAtTime(659, now + 0.2);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    osc.start(now); osc.stop(now + 0.35);
+  }
+}
+
+// ================= KUSTOMISASI GAMBAR =================
+const defaultImagePaths = { topNormal: '', topCry: '', botNormal: '', botVomit: '', poop: '', bullet: '' };
+const loadedImages = {};
+
+function initSprites() {
+  for (let key in defaultImagePaths) {
+    const saved = localStorage.getItem('sprite_' + key);
+    const src = saved || defaultImagePaths[key];
+    if (src) {
+      const img = new Image();
+      img.src = src;
+      loadedImages[key] = img;
+    } else {
+      loadedImages[key] = null;
+    }
+  }
+}
+
+function uploadSprite(key, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+    try { localStorage.setItem('sprite_' + key, dataUrl); } catch (err) {}
+    const img = new Image();
+    img.src = dataUrl;
+    loadedImages[key] = img;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetSprites() {
+  for (let key in defaultImagePaths) {
+    localStorage.removeItem('sprite_' + key);
+    loadedImages[key] = null;
+  }
+  alert('Semua gambar kustom direset!');
+}
+
+function openModal() { document.getElementById('asset-modal').style.display = 'flex'; }
+function closeModal() { document.getElementById('asset-modal').style.display = 'none'; }
+
+// ================= LOGIKA GAME, LEVEL & ITEM BONUS =================
+let score = 0;
+let level = 1;
+let lives = 3;
+let isPlaying = false;
+let animationId;
+
+let windForce = 0;
+let windTimer = 0;
+let levelBannerTimer = 0;
+let bonusSpawnTimer = 0;
+let floatingTexts = [];
+
+const topChar = { x: 225, y: 75, w: 75, h: 75, vx: 3.2, state: 'normal', stateTimer: 0, dropTimer: 0 };
+const botChar = { x: 225, y: 515, w: 75, h: 75, speed: 6.5, state: 'normal', stateTimer: 0, shieldTimer: 0 };
+let poops = [];
+let bullets = [];
+let bonuses = [];
+
+const keys = { left: false, right: false };
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+  if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && isPlaying) shootBullet();
+});
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+});
+
+const bindTouch = (id, prop) => {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); keys[prop] = true; });
+  el.addEventListener('touchend', e => { e.preventDefault(); keys[prop] = false; });
+  el.addEventListener('mousedown', () => keys[prop] = true);
+  el.addEventListener('mouseup', () => keys[prop] = false);
+};
+bindTouch('btn-left', 'left');
+bindTouch('btn-right', 'right');
+
+document.getElementById('btn-shoot').addEventListener('touchstart', e => { e.preventDefault(); if (isPlaying) shootBullet(); });
+document.getElementById('btn-shoot').addEventListener('click', () => { if (isPlaying) shootBullet(); });
+
+canvas.addEventListener('touchmove', e => {
+  if (!isPlaying) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  botChar.x = (e.touches[0].clientX - rect.left) * scaleX;
+});
+
+function shootBullet() {
+  if (bullets.length > 5) return;
+  playSound('shoot');
+  bullets.push({ x: botChar.x, y: botChar.y - 45, w: 30, h: 30, vy: -9.5 });
+}
+
+function addFloatingText(text, x, y, color) {
+  floatingTexts.push({ text, x, y, color, timer: 45 });
+}
+
+function drawEntity(useCustom, imgKey, fallbackChar, x, y, w, h) {
+  const img = loadedImages[imgKey];
+  if (useCustom && img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+  } else {
+    ctx.font = `${Math.floor(w * 0.85)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fallbackChar, x, y);
+  }
+}
+
+function checkLevelUp() {
+  const newLevel = Math.floor(score / 50) + 1;
+  if (newLevel > level) {
+    level = newLevel;
+    document.getElementById('level').innerText = level;
+    levelBannerTimer = 90;
+    playSound('levelup');
+  }
+}
+
+function update() {
+  if (level >= 3) {
+    windTimer++;
+    if (windTimer > 180) {
+      windTimer = 0;
+      const dirs = [-1.4, -0.8, 0, 0.8, 1.4];
+      windForce = dirs[Math.floor(Math.random() * dirs.length)];
+    }
+  } else {
+    windForce = 0;
+  }
+
+  if (levelBannerTimer > 0) levelBannerTimer--;
+  if (botChar.shieldTimer > 0) botChar.shieldTimer--;
+
+  bonusSpawnTimer++;
+  const spawnThreshold = level >= 2 ? 420 : 600;
+  if (bonusSpawnTimer >= spawnThreshold) {
+    bonusSpawnTimer = 0;
+    const type = Math.random() < 0.55 ? 'umbrella' : 'tissue';
+    bonuses.push({
+      x: 45 + Math.random() * (canvas.width - 90),
+      y: 45,
+      w: 38,
+      h: 38,
+      vy: 3.2,
+      type: type
+    });
+  }
+
+  topChar.x += topChar.vx;
+  if (topChar.x < 45 || topChar.x > canvas.width - 45) topChar.vx *= -1;
+  if (Math.random() < 0.012 + (level * 0.003)) topChar.vx *= -1;
+
+  if (topChar.stateTimer > 0) {
+    topChar.stateTimer--;
+    if (topChar.stateTimer === 0) topChar.state = 'normal';
+  }
+
+  topChar.dropTimer++;
+  const dropInterval = Math.max(32, 95 - (level * 8));
+  if (topChar.dropTimer >= dropInterval) {
+    topChar.dropTimer = 0;
+    playSound('drop');
+    const isGiant = level >= 2 && Math.random() < 0.3;
+    poops.push({
+      x: topChar.x,
+      y: topChar.y + 35,
+      w: isGiant ? 52 : 34,
+      h: isGiant ? 52 : 34,
+      vy: (isGiant ? 5.2 : 3.8) + Math.min(4.5, level * 0.45),
+      isGiant: isGiant
+    });
+  }
+
+  if (keys.left) botChar.x -= botChar.speed;
+  if (keys.right) botChar.x += botChar.speed;
+  botChar.x = Math.max(40, Math.min(canvas.width - 40, botChar.x));
+
+  if (botChar.stateTimer > 0) {
+    botChar.stateTimer--;
+    if (botChar.stateTimer === 0) botChar.state = 'normal';
+  }
+
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    let b = bullets[i];
+    b.y += b.vy;
+
+    if (Math.abs(b.x - topChar.x) < 42 && Math.abs(b.y - topChar.y) < 42) {
+      bullets.splice(i, 1);
+      score += 10;
+      document.getElementById('score').innerText = score;
+      const currentBest = parseInt(document.getElementById('best-score').innerText, 10) || 0;
+      if (score > currentBest) document.getElementById('best-score').innerText = score;
+
+      checkLevelUp();
+      playSound('cry');
+      topChar.state = 'cry';
+      topChar.stateTimer = 45;
+      const dir = topChar.vx > 0 ? 1 : -1;
+      topChar.vx = dir * Math.min(8.5, 3.2 + level * 0.55);
+      continue;
+    }
+    if (b.y < -20) bullets.splice(i, 1);
+  }
+
+  for (let i = bonuses.length - 1; i >= 0; i--) {
+    let item = bonuses[i];
+    item.y += item.vy;
+
+    if (Math.abs(item.x - botChar.x) < 42 && Math.abs(item.y - botChar.y) < 42) {
+      bonuses.splice(i, 1);
+      playSound('bonus');
+      if (item.type === 'umbrella') {
+        botChar.shieldTimer = 360;
+        addFloatingText('PERISAI PAYUNG!', botChar.x, botChar.y - 55, '#0284c7');
+      } else {
+        if (lives < 3) {
+          lives++;
+          updateLivesUI();
+          addFloatingText('+1 NYAWA 🧻', botChar.x, botChar.y - 55, '#16a34a');
+        } else {
+          score += 15;
+          document.getElementById('score').innerText = score;
+          checkLevelUp();
+          addFloatingText('+15 POIN 🧻', botChar.x, botChar.y - 55, '#d97706');
+        }
+      }
+      continue;
+    }
+    if (item.y > canvas.height + 25) bonuses.splice(i, 1);
+  }
+
+  for (let i = poops.length - 1; i >= 0; i--) {
+    let p = poops[i];
+    p.y += p.vy;
+    p.x += windForce;
+    if (p.x < 25 || p.x > canvas.width - 25) p.x -= windForce;
+
+    const hitRadius = p.isGiant ? 45 : 36;
+    if (Math.abs(p.x - botChar.x) < hitRadius && Math.abs(p.y - botChar.y) < hitRadius) {
+      poops.splice(i, 1);
+      if (botChar.shieldTimer > 0) {
+        playSound('shieldBlock');
+        addFloatingText('TERLINDUNGI! ☂️', botChar.x, botChar.y - 55, '#0369a1');
+        continue;
+      }
+      lives--;
+      updateLivesUI();
+      playSound('vomit');
+      botChar.state = 'vomit';
+      botChar.stateTimer = 60;
+      if (lives <= 0) {
+        endGame();
+        return;
+      }
+      continue;
+    }
+    if (p.y > canvas.height + 25) poops.splice(i, 1);
+  }
+
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    floatingTexts[i].y -= 1;
+    floatingTexts[i].timer--;
+    if (floatingTexts[i].timer <= 0) floatingTexts.splice(i, 1);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (windForce !== 0) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    const windText = windForce > 0 ? '💨 ANGIN KE KANAN >>>' : '<<< ANGIN KE KIRI 💨';
+    ctx.fillText(windText, canvas.width / 2, 20);
+  }
+
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(0, 32, canvas.width, 10);
+
+  const topKey = topChar.state === 'cry' ? 'topCry' : 'topNormal';
+  const topEmoji = topChar.state === 'cry' ? selectedTop.cry : selectedTop.normal;
+  drawEntity(selectedTop.custom, topKey, topEmoji, topChar.x, topChar.y, topChar.w, topChar.h);
+  if (topChar.state === 'cry') {
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('HUWAAA!! 😭', topChar.x, topChar.y - 45);
+  }
+
+  if (botChar.shieldTimer > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(botChar.x, botChar.y, 48, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0284c7';
+    ctx.stroke();
+    ctx.font = '28px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('☂️', botChar.x, botChar.y - 45);
+    ctx.restore();
+  }
+
+  const botKey = botChar.state === 'vomit' ? 'botVomit' : 'botNormal';
+  const botEmoji = botChar.state === 'vomit' ? selectedBot.vomit : selectedBot.normal;
+  drawEntity(selectedBot.custom, botKey, botEmoji, botChar.x, botChar.y, botChar.w, botChar.h);
+  ctx.font = '26px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('👆', botChar.x + 26, botChar.y - 22);
+
+  if (botChar.state === 'vomit') {
+    ctx.fillStyle = '#15803d';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('HOEEKK!! 🤢', botChar.x, botChar.y - 48);
+  }
+
+  bonuses.forEach(item => {
+    ctx.font = '32px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(item.type === 'umbrella' ? '☂️' : '🧻', item.x, item.y);
+  });
+
+  poops.forEach(p => drawEntity(true, 'poop', '💩', p.x, p.y, p.w, p.h));
+  bullets.forEach(b => drawEntity(true, 'bullet', '💦', b.x, b.y, b.w, b.h));
+
+  floatingTexts.forEach(ft => {
+    ctx.fillStyle = ft.color;
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+  });
+
+  if (levelBannerTimer > 0) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(60, 250, canvas.width - 120, 70);
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`LEVEL ${level}!`, canvas.width / 2, 280);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '13px sans-serif';
+    const info = level === 2 ? 'Kotoran Raksasa & Bonus Muncul!' : (level === 3 ? 'Waspada Hembusan Angin!' : 'Kecepatan Meningkat!');
+    ctx.fillText(info, canvas.width / 2, 303);
+  }
+}
+
+function loop() {
+  if (!isPlaying) return;
+  update();
+  draw();
+  animationId = requestAnimationFrame(loop);
+}
+
+function updateLivesUI() {
+  document.getElementById('lives').innerText = lives > 0 ? '❤️'.repeat(lives) : '💀';
+}
+
+function startGame() {
+  initAudio();
+  score = 0;
+  level = 1;
+  lives = 3;
+  windForce = 0;
+  bonusSpawnTimer = 0;
+  poops = [];
+  bullets = [];
+  bonuses = [];
+  floatingTexts = [];
+  topChar.x = 225;
+  topChar.vx = 3.2;
+  topChar.state = 'normal';
+  botChar.x = 225;
+  botChar.state = 'normal';
+  botChar.shieldTimer = 0;
+  document.getElementById('score').innerText = score;
+  document.getElementById('level').innerText = level;
+  updateLivesUI();
+  document.getElementById('overlay').style.display = 'none';
+  isPlaying = true;
+  loop();
+}
+
+function endGame() {
+  isPlaying = false;
+  cancelAnimationFrame(animationId);
+  draw();
+  const isNewRecord = saveHighScore(score, level);
+  document.getElementById('overlay-title').innerText = isNewRecord ? '🎉 REKOR BARU! 🎉' : 'GAME OVER!';
+  document.getElementById('overlay-desc').innerHTML = `Skor Akhir: <b>${score}</b> (Level ${level})<br>Pilih karakter di bawah & main lagi:`;
+  document.getElementById('overlay').style.display = 'flex';
+}
+
+initSprites();
+renderHighScores();
+</script>
+</body>
+</html>
